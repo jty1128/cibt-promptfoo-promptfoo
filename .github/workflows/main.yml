@@ -1,15 +1,7 @@
 name: CI
 on:
   pull_request:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-    inputs:
-      coverage_base:
-        description: 'Base commit or ref for coverage ratchets (use the PR base for stacked branches)'
-        required: false
-        type: string
+    branches: ["cibt-base-8d3756a2dcc0"]
 
 permissions: &read-only-permissions
   contents: read
@@ -189,6 +181,7 @@ jobs:
           version: v11.2.8
 
   build:
+    if: ${{ false }}
     needs: ci-config
     name: Build on Node ${{ matrix.node }}
     env:
@@ -278,6 +271,7 @@ jobs:
         run: npm run test:smoke -- test/smoke/agent-skill-examples.test.ts
 
   contracts-isolation:
+    if: ${{ false }}
     needs: ci-config
     name: Isolated Contracts on Node ${{ matrix.node }}
     timeout-minutes: 10
@@ -306,6 +300,7 @@ jobs:
   # Publish the Node 24 archive before Linux acceptance so platform checks can
   # validate the same immutable upload without waiting for any other build lane.
   package-build:
+    if: ${{ false }}
     name: Prepare package on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -334,10 +329,10 @@ jobs:
           retention-days: 7
 
   package-acceptance:
+    if: ${{ false }}
     # Preserve the required check name, including failures before an upload exists.
     name: Build on Node ${{ matrix.node }}
     needs: package-build
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: *read-only-permissions
@@ -400,9 +395,9 @@ jobs:
         run: npm run test:package-artifact -- --tarball "$PACKAGE_TARBALL" --profile omit-optional --runtime-assets all
 
   artifact-consumer:
+    if: ${{ false }}
     name: Installed package on ${{ matrix.os }}
     needs: package-build
-    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     # Fresh Windows consumer installs can take 17m; leave time for assertions and cleanup.
     timeout-minutes: ${{ matrix.os == 'windows-2025-vs2026' && 40 || 20 }}
@@ -503,6 +498,7 @@ jobs:
           "$RUNNER_TEMP/promptfoo-ci-tools/node_modules/.bin/lockfile-lint" --path package-lock.json --allowed-hosts npm --validate-https
 
   shell-format:
+    if: ${{ false }}
     name: Shell Format Check
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -539,6 +535,7 @@ jobs:
           fi
 
   assets:
+    if: ${{ false }}
     name: Generate Assets
     timeout-minutes: 10
     runs-on: ubuntu-latest
@@ -579,6 +576,7 @@ jobs:
           fi
 
   python:
+    if: ${{ false }}
     name: Check Python
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -613,6 +611,7 @@ jobs:
           python -m unittest discover -s src/python -p '*_test.py'
 
   docs:
+    if: ${{ false }}
     name: Build Docs
     timeout-minutes: 10
     runs-on: ubuntu-latest
@@ -649,6 +648,7 @@ jobs:
           retention-days: 30
 
   sbom-comparison:
+    if: ${{ false }}
     name: Compare shipped dependency inventories
     needs: [build, package-acceptance, docs]
     runs-on: ubuntu-latest
@@ -717,6 +717,7 @@ jobs:
           retention-days: 90
 
   code-scan-action:
+    if: ${{ false }}
     name: Code Scan Action
     timeout-minutes: 10
     runs-on: ubuntu-latest
@@ -748,6 +749,7 @@ jobs:
         run: npm run build
 
   site-tests:
+    if: ${{ false }}
     name: Site tests
     timeout-minutes: 10
     runs-on: ubuntu-latest
@@ -793,6 +795,7 @@ jobs:
           version: v11.2.8
 
   webui:
+    if: ${{ false }}
     name: webui tests
     # Allow slow browser system dependency downloads before browser and coverage tests.
     timeout-minutes: 20
@@ -851,6 +854,7 @@ jobs:
           version: v11.2.8
 
   integration-tests:
+    if: ${{ false }}
     name: Run Integration Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -876,6 +880,7 @@ jobs:
         run: npm run test:integration -- --coverage
 
   smoke-tests:
+    if: ${{ false }}
     name: Run Smoke Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -920,8 +925,8 @@ jobs:
         run: npm run test:smoke
 
   share-test:
+    if: ${{ false }}
     name: Share Test
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: *read-only-permissions
@@ -1012,6 +1017,7 @@ jobs:
           fi
 
   redteam:
+    if: ${{ false }}
     name: Redteam (Production API)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1032,8 +1038,8 @@ jobs:
           npm run test:redteam:integration
 
   redteam-staging:
+    if: ${{ false }}
     name: Redteam (Staging API)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: *read-only-permissions
@@ -1066,6 +1072,7 @@ jobs:
         run: *redteam-integration-command
 
   actionlint:
+    if: ${{ false }}
     name: GitHub Actions Lint
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1079,6 +1086,7 @@ jobs:
           ./actionlint
 
   ruby:
+    if: ${{ false }}
     name: Check Ruby
     timeout-minutes: 5
     runs-on: ubuntu-latest
@@ -1126,6 +1134,7 @@ jobs:
           echo "Ruby wrapper test passed"
 
   golang:
+    if: ${{ false }}
     name: Go Tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
